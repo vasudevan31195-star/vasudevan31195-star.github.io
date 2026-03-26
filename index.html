@@ -11,6 +11,15 @@ body {
   font-family: 'Segoe UI', sans-serif;
   background: #0f172a;
   color: #e2e8f0;
+  overflow-x: hidden;
+}
+
+/* 🌌 BACKGROUND */
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
 }
 
 .container {
@@ -22,54 +31,73 @@ body {
 /* HEADER */
 header {
   text-align: center;
-  margin-bottom: 30px;
 }
 
 h1 {
-  margin: 0;
   font-size: 38px;
+  margin: 0;
 }
 
-.contact {
-  font-size: 14px;
-  margin-top: 8px;
-}
-
-.contact a {
+/* ✍️ Typing */
+.typing {
   color: #38bdf8;
-  text-decoration: none;
+  font-size: 18px;
+  margin-top: 10px;
+  height: 25px;
+}
+
+/* PROFILE (NO GLOW) */
+.profile-wrapper {
+  display: inline-block;
+  margin-top: 20px;
+}
+
+.profile-pic {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  animation: float 4s ease-in-out infinite;
+}
+
+/* Floating animation */
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 /* SECTION */
 .section {
   margin-bottom: 25px;
+  opacity: 0;
+  transform: translateY(60px);
+  transition: all 1s ease;
+}
+
+.show {
+  opacity: 1;
+  transform: translateY(0);
 }
 
 .section h2 {
   border-left: 4px solid #38bdf8;
   padding-left: 10px;
-  margin-bottom: 10px;
 }
 
-/* CARD STYLE */
+/* CARD */
 .card {
   background: #1e293b;
   padding: 18px;
   border-radius: 10px;
-  margin-bottom: 15px;
+  margin-top: 10px;
   transition: 0.3s;
 }
 
 .card:hover {
-  transform: translateY(-3px);
+  transform: translateY(-8px);
+  box-shadow: 0 0 20px #38bdf8;
 }
 
-/* LIST */
-ul {
-  margin-left: 20px;
-}
-
-/* BUTTON */
+/* FOOTER */
 footer {
   text-align: center;
   margin-top: 40px;
@@ -84,27 +112,43 @@ footer {
   font-weight: bold;
 }
 
-/* PRINT */
-@media print {
-  body {
-    background: white;
-    color: black;
-  }
-  footer {
-    display: none;
+/* 🎯 Cursor trail */
+.trail {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  background: radial-gradient(circle, #38bdf8, transparent);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 999;
+  animation: fadeOut 0.6s linear forwards;
+}
+
+@keyframes fadeOut {
+  to {
+    opacity: 0;
+    transform: scale(0);
   }
 }
 </style>
-
 </head>
 
 <body>
+
+<canvas id="bg"></canvas>
 
 <div class="container">
 
 <header>
 <h1>VASUDEVAN C</h1>
-<div class="contact">
+
+<div class="typing" id="typing"></div>
+
+<div class="profile-wrapper">
+<img src="photo.jpeg" class="profile-pic">
+</div>
+
+<div>
 B-TECH IT | vasudevan31195@gmail.com |
 <a href="https://github.com/vasudevan31195-star">GitHub</a> |
 +91 - 9788842028
@@ -230,6 +274,74 @@ I, VASUDEVAN C, do hereby confirm that the information given above is true to th
 </footer>
 
 </div>
+
+<script>
+
+// typing
+const text = "Hi, I'm Vasudevan 👋";
+let i = 0;
+function type() {
+  if (i < text.length) {
+    document.getElementById("typing").innerHTML += text.charAt(i);
+    i++;
+    setTimeout(type, 70);
+  }
+}
+type();
+
+// particles
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+for (let i = 0; i < 120; i++) {
+  particles.push({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    r: Math.random()*2,
+    d: Math.random()*1.5
+  });
+}
+
+function draw() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = "#38bdf8";
+  particles.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fill();
+    p.y += p.d;
+    if (p.y > canvas.height) p.y = 0;
+  });
+}
+setInterval(draw, 30);
+
+// scroll animation
+const elements = document.querySelectorAll('.section, header, footer');
+function showOnScroll() {
+  const trigger = window.innerHeight * 0.85;
+  elements.forEach(el => {
+    if (el.getBoundingClientRect().top < trigger) {
+      el.classList.add('show');
+    }
+  });
+}
+window.addEventListener('scroll', showOnScroll);
+window.addEventListener('load', showOnScroll);
+
+// cursor trail
+document.addEventListener("mousemove", e => {
+  const trail = document.createElement("div");
+  trail.className = "trail";
+  trail.style.left = e.pageX + "px";
+  trail.style.top = e.pageY + "px";
+  document.body.appendChild(trail);
+  setTimeout(() => trail.remove(), 600);
+});
+
+</script>
 
 </body>
 </html>
